@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Дашборд — Финансовый трекер</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/dashboard.css">
+</head>
+<body>
+  <div class="dashboard">
+    <!-- Dashboard Header -->
+    <header class="dashboard-header">
+      <div class="container">
+        <div class="dashboard-header-content">
+          <div class="dashboard-logo">
+            <div class="dashboard-logo-icon">💰</div>
+            <span>Финансовый трекер</span>
+          </div>
+          
+          <nav class="dashboard-nav">
+            <div class="user-menu">
+              <div class="user-info" id="userInfo">
+                <div class="user-avatar" id="userAvatar"></div>
+                <div class="user-details">
+                  <div class="user-name" id="userName"></div>
+                  <div class="user-email" id="userEmail"></div>
+                </div>
+              </div>
+              <button class="logout-btn" id="logoutBtn">Выйти</button>
+            </div>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dashboard Content -->
+    <main class="dashboard-content">
+      <h1 class="dashboard-title" id="pageTitle">Обзор</h1>
+
+      <!-- Summary Cards -->
+      <div class="summary-grid" id="summaryGrid">
+        <div class="summary-card">
+          <div class="summary-card-header">
+            <div class="summary-card-icon balance">💳</div>
+          </div>
+          <div class="summary-card-value" id="balanceValue">₽ 0</div>
+          <div class="summary-card-label">Общий баланс</div>
+          <div class="summary-card-trend up" id="balanceTrend"></div>
+        </div>
+        
+        <div class="summary-card">
+          <div class="summary-card-header">
+            <div class="summary-card-icon income">📈</div>
+          </div>
+          <div class="summary-card-value" id="incomeValue">₽ 0</div>
+          <div class="summary-card-label">Доходы</div>
+          <div class="summary-card-trend up" id="incomeTrend"></div>
+        </div>
+        
+        <div class="summary-card">
+          <div class="summary-card-header">
+            <div class="summary-card-icon expense">📉</div>
+          </div>
+          <div class="summary-card-value" id="expenseValue">₽ 0</div>
+          <div class="summary-card-label">Расходы</div>
+          <div class="summary-card-trend down" id="expenseTrend"></div>
+        </div>
+        
+        <div class="summary-card">
+          <div class="summary-card-header">
+            <div class="summary-card-icon categories">🏷️</div>
+          </div>
+          <div class="summary-card-value" id="categoriesValue">0</div>
+          <div class="summary-card-label">Категорий</div>
+        </div>
+      </div>
+
+      <!-- Main Dashboard Grid -->
+      <div class="dashboard-grid" id="dashboardGrid">
+        <!-- Left Column -->
+        <div class="left-column">
+          <!-- Charts Section -->
+          <div class="charts-section mb-6">
+            <div class="section-header-dashboard">
+              <h3 class="section-title-dashboard">Аналитика расходов</h3>
+              <button class="btn btn-secondary btn-sm" id="monthFilterBtn">
+                📅 <span id="selectedMonthLabel"></span>
+              </button>
+            </div>
+            <div class="chart-container" id="pieChartContainer">
+              <!-- Pie chart rendered here -->
+            </div>
+          </div>
+
+          <!-- Transactions Section -->
+          <div class="transactions-section">
+            <div class="transactions-header">
+              <h3 class="section-title-dashboard">Последние операции</h3>
+              <button class="btn btn-primary btn-sm" id="addTransactionBtn">
+                + Добавить
+              </button>
+            </div>
+            <div class="transactions-list" id="transactionsList">
+              <!-- Transactions populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="right-column">
+          <!-- Categories Section -->
+          <div class="sidebar-section">
+            <div class="section-header-dashboard">
+              <h3 class="section-title-dashboard">Категории</h3>
+              <button class="btn btn-primary btn-sm" id="addCategoryBtn">+</button>
+            </div>
+            <div class="category-list" id="categoryList">
+              <!-- Categories populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Budgets Section -->
+          <div class="sidebar-section">
+            <div class="section-header-dashboard">
+              <h3 class="section-title-dashboard">Бюджеты</h3>
+              <button class="btn btn-primary btn-sm" id="addBudgetBtn">+</button>
+            </div>
+            <div id="budgetsList">
+              <!-- Budgets populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Transaction Modal -->
+  <div class="modal-overlay" id="transactionModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="transactionModalTitle">Новая операция</h3>
+        <button class="modal-close" id="closeTransactionModal">&times;</button>
+      </div>
+      <form id="transactionForm">
+        <div class="modal-body">
+          <input type="hidden" id="transactionId">
+          
+          <div class="form-group">
+            <label class="form-label">Тип операции</label>
+            <div class="flex gap-3">
+              <label class="btn btn-secondary w-full" style="cursor: pointer;">
+                <input type="radio" name="type" value="expense" checked hidden>
+                <span>Расход</span>
+              </label>
+              <label class="btn btn-secondary w-full" style="cursor: pointer;">
+                <input type="radio" name="type" value="income" hidden>
+                <span>Доход</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="transactionAmount" class="form-label">Сумма</label>
+            <input type="number" id="transactionAmount" class="form-input" placeholder="0" min="0.01" step="0.01" required>
+            <div class="form-error" id="transactionAmountError"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="transactionCategory" class="form-label">Категория</label>
+            <select id="transactionCategory" class="form-input" required>
+              <option value="">Выберите категорию</option>
+            </select>
+            <div class="form-error" id="transactionCategoryError"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="transactionTitle" class="form-label">Название</label>
+            <input type="text" id="transactionTitle" class="form-input" placeholder="Например: Продукты">
+          </div>
+
+          <div class="form-group">
+            <label for="transactionDate" class="form-label">Дата</label>
+            <input type="date" id="transactionDate" class="form-input" required>
+            <div class="form-error" id="transactionDateError"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="transactionDescription" class="form-label">Описание (необязательно)</label>
+            <textarea id="transactionDescription" class="form-input" rows="3" placeholder="Дополнительная информация"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelTransactionBtn">Отмена</button>
+          <button type="submit" class="btn btn-primary" id="saveTransactionBtn">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category Modal -->
+  <div class="modal-overlay" id="categoryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="categoryModalTitle">Новая категория</h3>
+        <button class="modal-close" id="closeCategoryModal">&times;</button>
+      </div>
+      <form id="categoryForm">
+        <div class="modal-body">
+          <input type="hidden" id="categoryId">
+          
+          <div class="form-group">
+            <label for="categoryName" class="form-label">Название</label>
+            <input type="text" id="categoryName" class="form-input" placeholder="Например: Развлечения" required>
+            <div class="form-error" id="categoryNameError"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="categoryIcon" class="form-label">Иконка</label>
+            <input type="text" id="categoryIcon" class="form-input" placeholder="🎯" maxlength="2">
+            <div class="form-hint">Введите эмодзи или символ</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Тип</label>
+            <select id="categoryType" class="form-input">
+              <option value="expense">Расход</option>
+              <option value="income">Доход</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelCategoryBtn">Отмена</button>
+          <button type="submit" class="btn btn-primary" id="saveCategoryBtn">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Budget Modal -->
+  <div class="modal-overlay" id="budgetModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Бюджет категории</h3>
+        <button class="modal-close" id="closeBudgetModal">&times;</button>
+      </div>
+      <form id="budgetForm">
+        <div class="modal-body">
+          <input type="hidden" id="budgetId">
+          
+          <div class="form-group">
+            <label for="budgetCategory" class="form-label">Категория</label>
+            <select id="budgetCategory" class="form-input" required>
+              <option value="">Выберите категорию</option>
+            </select>
+            <div class="form-error" id="budgetCategoryError"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="budgetAmount" class="form-label">Лимит суммы (₽)</label>
+            <input type="number" id="budgetAmount" class="form-input" placeholder="0" min="1" step="1" required>
+            <div class="form-error" id="budgetAmountError"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger" id="deleteBudgetBtn" style="display: none;">Удалить</button>
+          <button type="button" class="btn btn-secondary" id="cancelBudgetBtn">Отмена</button>
+          <button type="submit" class="btn btn-primary" id="saveBudgetBtn">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Month Picker Modal -->
+  <div class="modal-overlay" id="monthPickerModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">Выберите период</h3>
+        <button class="modal-close" id="closeMonthPicker">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="pickerYear" class="form-label">Год</label>
+          <select id="pickerYear" class="form-input"></select>
+        </div>
+        <div class="form-group">
+          <label for="pickerMonth" class="form-label">Месяц</label>
+          <select id="pickerMonth" class="form-input"></select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelMonthPicker">Отмена</button>
+        <button type="button" class="btn btn-primary" id="applyMonthFilter">Применить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="scripts/utils/storage.js"></script>
+  <script src="scripts/utils/toast.js"></script>
+  <script src="scripts/utils/formatter.js"></script>
+  <script src="scripts/services/auth.js"></script>
+  <script src="scripts/services/data.js"></script>
+  <script src="scripts/modules/dashboard.js"></script>
+</body>
+</html>
