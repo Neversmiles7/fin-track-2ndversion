@@ -35,6 +35,7 @@ const Dashboard = {
     // Initialize UI
     this.initUserMenu();
     this.initMonthFilter();
+    this.updateMonthLabel();
     this.loadData();
   },
 
@@ -55,13 +56,11 @@ const Dashboard = {
       budgetsList: document.getElementById('budgetsList'),
       pieChartContainer: document.getElementById('pieChartContainer'),
       
-      // Filters
-      monthFilter: document.getElementById('monthFilter'),
-      
       // Modals
       transactionModal: document.getElementById('transactionModal'),
       categoryModal: document.getElementById('categoryModal'),
       budgetModal: document.getElementById('budgetModal'),
+      monthPickerModal: document.getElementById('monthPickerModal'),
       
       // Forms
       transactionForm: document.getElementById('transactionForm'),
@@ -77,21 +76,11 @@ const Dashboard = {
     // Logout
     document.getElementById('logoutBtn').addEventListener('click', () => AuthService.logout());
 
-    // Navigation menu
-    document.querySelectorAll('.dashboard-menu-item').forEach(item => {
-      item.addEventListener('click', (e) => {
-        e.preventDefault();
-        // For now, just update active state - full view switching can be added later
-        document.querySelectorAll('.dashboard-menu-item').forEach(i => i.classList.remove('active'));
-        item.classList.add('active');
-      });
-    });
-
-    // Month filter
-    this.elements.monthFilter.addEventListener('change', (e) => {
-      this.currentMonth = e.target.value;
-      this.loadData();
-    });
+    // Month filter button - open picker
+    document.getElementById('monthFilterBtn').addEventListener('click', () => this.openMonthPicker());
+    document.getElementById('closeMonthPicker').addEventListener('click', () => this.closeMonthPicker());
+    document.getElementById('cancelMonthPicker').addEventListener('click', () => this.closeMonthPicker());
+    document.getElementById('applyMonthFilter').addEventListener('click', () => this.applyMonthFilter());
 
     // Transaction modal buttons
     document.getElementById('addTransactionBtn').addEventListener('click', () => this.openTransactionModal());
@@ -157,7 +146,7 @@ const Dashboard = {
    */
   initMonthFilter() {
     const months = Formatter.getLastMonths(12);
-    this.elements.monthFilter.innerHTML = months.map(month => 
+    // this.elements.monthFilter is now removed = months.map(month => 
       `<option value="${month}" ${month === this.currentMonth ? 'selected' : ''}>${Formatter.getMonthName(month)}</option>`
     ).join('');
   },

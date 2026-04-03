@@ -117,13 +117,33 @@ const Formatter = {
 
   /**
    * Get month name from YYYY-MM string
-   * @param {string} monthStr - Month string (YYYY-MM)
+   * @param {string} monthStr - Month string (YYYY-MM) or month number
    * @returns {string} Month name in Russian
    */
   getMonthName(monthStr) {
-    const [year, month] = monthStr.split('-').map(Number);
+    // Handle both YYYY-MM format and just month number
+    let year, month;
+    if (monthStr.includes('-')) {
+      [year, month] = monthStr.split('-').map(Number);
+    } else {
+      year = new Date().getFullYear();
+      month = parseInt(monthStr, 10);
+    }
     const date = new Date(year, month - 1);
     return date.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+  },
+
+  /**
+   * Get all month names in Russian
+   * @returns {string[]} Array of month names
+   */
+  getMonthNames() {
+    const months = [];
+    for (let i = 0; i < 12; i++) {
+      const date = new Date(2024, i);
+      months.push(date.toLocaleDateString('ru-RU', { month: 'long' }));
+    }
+    return months;
   },
 
   /**

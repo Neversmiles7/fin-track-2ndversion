@@ -384,6 +384,21 @@
   font-size: var(--font-size-xs);
 }
 
+.transaction-description {
+  cursor: help;
+  font-size: var(--font-size-base);
+}
+
+.transaction-description-text {
+  margin-top: var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-3);
+  background: var(--color-gray-50);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-600);
+  line-height: 1.5;
+}
+
 .transaction-amount {
   font-weight: 600;
   font-size: var(--font-size-base);
